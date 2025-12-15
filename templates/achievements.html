@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}
+GAMELAND - Достижения
+{% endblock %}
+
+{% block main %}
+
+<div class="nav-profile">
+    <a href="/profile/{{ profile.id }}"><div class="profile-section"><i class="bi bi-person-circle"></i> Профиль</div></a>
+    <a href="{{ url_for('purchased_games_page', id=profile.id) }}"><div class="profile-section"><i class="bi bi-controller"></i> Покупки</div></a>
+    <a href="{{ url_for('achievements_page', id=profile.id) }}"><div class="profile-section active-profile"><i class="bi bi-trophy-fill"></i>Достижения</div></a>
+    {% if current_user.is_authenticated and current_user.id == profile.id %}
+    <a href="{{ url_for('basket_page') }}"><div class="profile-section"><i class="bi bi-basket2-fill"></i> Корзина<p>{{ profile.games_in_basket.split()|length }}</p></div></a>
+    <a href="/profile/{{ profile.id }}/edit"><div class="profile-section"><i class="bi bi-gear-fill"></i> Настройки</div></a>
+    {% endif %}
+</div>
+
+<div class="achievements-header">
+    <h1>Достижения</h1><p>{{ profile.count_achievement }} / 7</p>
+</div>
+
+<div class="sort-achieve-con">
+    <button id="allAchieve" class="active-sort-achive-button">Все</button>
+    <button id="completedAchieve" class="anactive-sort-achive-button">Выполненные</button>
+    <button id="notCompletedAchieve" class="anactive-sort-achive-button">Не выполненные</button>
+</div>
+
+<div class="achievements-content">
+    {% for achievement_list in achievements_result %}
+    {% set achieve = achievement_list[0] %}
+    {% set achievelst = achievement_list[1] %}
+    {% set status = achievement_list[2] %}
+    {% if status == True %}
+    {% if current_user.is_authenticated and current_user.id == profile.id %}
+    <div class="achievement-container" id="completed" onclick="openDialog('achievement{{ achieve.id }}')">
+    {% else %}
+    <div class="achievement-container" id="completed">
+    {% endif %}
+        <div class="foto-achieve">
+            <img src="{{ url_for('static', filename='img/' + achieve.foto_card) }}" alt="">
+        </div>
+
+        <div class="achieve-content">
+            <p>{{ achieve.description }}</p>
+            <p>{{ achievelst.date_receive.day }}.{{ achievelst.date_receive.month }}.{{ achievelst.date_receive.year }}</p>
+        </div>
+
+        <p class="status-achieve achieve-done">Выполнено</p>
+    </div>
+    
+
+    <dialog id="achievement{{ achieve.id }}" class="modal-achievement">
+        <div class="modal-achieve-foto">
+            <img class="background-modal-achieve" src="{{ url_for('static', filename='img/' + achieve.reward_foto) }}" alt="">
+    
+            <div class="modal-achieve-content">
+                
+                <div class="close-dialog-achieve">
+                    <button onclick="closeDialog('achievement{{ achieve.id }}')" id="closeDialogHeader">&#x2716</button>
+                </div>
+    
+                <div class="achieve-header">
+                    <h2>{{ achieve.title }}</h2>
+                    <p>{{ achieve.description }}</p>
+                    <p>{{ achievelst.date_receive.day }}.{{ achievelst.date_receive.month }}.{{ achievelst.date_receive.year }}</p>
+                    <h3>Открыто:</h3>
+                </div>
+                
+                {% if achieve.category == 'av' %}
+                <div class="open-avatarka">
+                    <img src="{{ url_for('static', filename='img/' + achieve.reward_foto) }}" alt="">
+                </div>
+                {% elif achieve.category == 'bg' %}
+                <div class="open-background">
+                    <img src="{{ url_for('static', filename='img/' + achieve.reward_foto) }}" alt="">
+                </div>
+                {% endif %}
+    
+                <form action="{{ url_for('achievements_page', id=profile.id) }}" method="post">
+                    <input style="display: none;" name="check-foto-achieve" type="text" value="{{ achieve.reward_foto }}">
+                    <input style="display: none;" name="check-category-achieve" type="text" value="{{ achieve.category }}">
+                    <input type="submit" value="Сохранить">
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+
+    {% elif status == False %}
+
+    <div class="achievement-container" id="not-completed">
+        <div class="foto-achieve">
+            <img src="{{ url_for('static', filename='img/' + achieve.foto_card) }}" alt="">
+        </div>
+
+        <div class="achieve-content">
+            <p>{{ achieve.description }}</p>
+            <p>xxxx.xx.xx</p>
+        </div>
+
+        <p class="status-achieve achieve-not-done">Не выполнено</p>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+
+
+<script>
+    const allAchieve = document.querySelectorAll('.achievement-container')
+    const achieveCompleted = document.querySelectorAll('#completed')
+    const achieveNotCompleted = document.querySelectorAll('#not-completed')
+
+    document.getElementById('allAchieve').onclick = function() {
+        document.querySelector('.active-sort-achive-button').className = 'anactive-sort-achive-button';
+        this.className = 'active-sort-achive-button';
+
+        allAchieve.forEach(achives => {
+            achives.style.display = 'inline-block';
+        });
+    };
+
+    document.getElementById('completedAchieve').onclick = function() {
+        document.querySelector('.active-sort-achive-button').className = 'anactive-sort-achive-button';
+        this.className = 'active-sort-achive-button';
+
+        achieveNotCompleted.forEach(notcom => {
+            notcom.style.display = 'none';
+        });
+
+        achieveCompleted.forEach(com => {
+            com.style.display = 'inline-block';
+        });
+    };
+
+    document.getElementById('notCompletedAchieve').onclick = function() {
+        document.querySelector('.active-sort-achive-button').className = 'anactive-sort-achive-button';
+        this.className = 'active-sort-achive-button';
+
+        achieveNotCompleted.forEach(notcom => {
+            notcom.style.display = 'inline-block';
+        });
+
+        achieveCompleted.forEach(com => {
+            com.style.display = 'none';
+        });
+    };
+</script>
+
+<script>
+    function openDialog(dialogOpen) {
+        document.getElementById(dialogOpen).showModal();
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeDialog(dialogClose) {
+        document.getElementById(dialogClose).close();
+        document.body.style.overflow = '';
+    }
+</script>
+{% endblock %}

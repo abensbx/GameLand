@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}
+GAMELAND - Корзина
+{% endblock %}
+
+{% block main %}
+
+<div class="nav-profile">
+    <a href="/profile/{{ profile.id }}"><div class="profile-section"><i class="bi bi-person-circle"></i> Профиль</div></a>
+    <a href="{{ url_for('purchased_games_page', id=profile.id) }}"><div class="profile-section"><i class="bi bi-controller"></i> Покупки</div></a>
+    <a href="{{ url_for('achievements_page', id=profile.id) }}"><div class="profile-section"><i class="bi bi-trophy-fill"></i>Достижения</div></a>
+    {% if current_user.is_authenticated and current_user.id == profile.id %}
+    <a href="{{ url_for('basket_page') }}"><div class="profile-section active-profile"><i class="bi bi-basket2-fill"></i> Корзина<p>{{ profile.games_in_basket.split()|length }}</p></div></a>
+    <a href="/profile/{{ profile.id }}/edit"><div class="profile-section"><i class="bi bi-gear-fill"></i> Настройки</div></a>
+    {% endif %}
+</div>
+
+{% if game_basket %}
+<div class="basket-main-container">
+    <div class="basket-header">
+        <h1>Корзина</h1><p style="color: #0e55da;">{{ quantity }} игр</p>
+    </div>
+
+    <div class="basket-content">
+        {% for game in game_basket %}
+        <div class="basket-game-con">
+            <div class="basket-foto">
+                <a href="{{ url_for('game_page', game=game.name.replace(' ', '-')) }}"><img src="{{ game.url_foto }}" alt=""></a>
+            </div>
+            <div class="basket-info">
+                <h3>{{ game.name }}</h3>
+                <h3>{{ game.price }} ₽</h3>
+                <a href="{{ url_for('buy_game', id=game.id) }}" class="buy_game_basket">Купить</a>
+                <a href="{{ url_for('del_game_basket', id=game.id) }}" class="del_game_from_basket"><i class="bi bi-trash3-fill"></i></a>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+{% else %}
+<div class="div_empty_basket">
+    <h1>Корзина пустая</h1>
+    <p>Воспользуйтесь поиском, чтобы найти нужные вам игры</p>
+    <a href="{{ url_for('catalog_page', game_name='all') }}">Начать покупки</a>
+</div>
+{% endif %}
+
+{% endblock %}

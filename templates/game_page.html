@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}
+GAMELAND - {{ game.name }}
+{% endblock %}
+
+{% block main %}
+<div class="art-game-container">
+    <h1>{{ game.name[0:20] }}</h1>
+    <img class="art" src="{{ game.url_banner }}" alt="Example Image">
+    <a class="game-buy" href="{{ url_for('buy_game', id=game.id) }}">Купить сейчас</a>
+    <a class="game-backet" href="{{ url_for('add_game_basket', id=game.id) }}">В корзину</a>
+</div>
+
+<div class="description-container">
+    <div class="about product-col">
+        <h2>Описание</h2>
+        <p>{{ game.about }}</p>
+    </div>
+    <div class="details product-col">
+        <h2>Детали игры</h2>
+        {% if availability %}
+        <h3>В наличии <i class="bi bi-check-circle-fill" style="color: greenyellow;"></i></h3>
+        {% else %}
+        <h3>Нет в наличии <i class="bi bi-x-circle-fill" style="color: red;"></i></h3>
+        {% endif %}
+        <h3>Название: {{ game.name }}</h3>
+        <h3>Цена: {{ game.price }} ₽</h3>
+        <h3>Жанр: {{ game.genres }}</h3>
+        <h3>Дата выхода: {{ game.release_date }}</h3>
+        <h3>Рейтинг: {% if rating %}{{ rating }} из 10{% else %} Нет отзывов {% endif %}</h3>
+        <h3>Издатель: {{ game.developers }}</h3>
+    </div>
+</div>
+
+<div class="popular-con">
+    <div class="head-pop">
+        <h2>Похожие</h2>
+    </div>
+    <div class="pop-games">
+        {% for g in game_similar %}
+        <div class="card-game">
+            <h3 class="namegame_card">{{ g.name }}</h3>
+            <h3 class="price">{{ g.price }} ₽</h3> <h3 class="discount">{{ g.discount }}%</h3>
+            <a class="buy_game" href="/game/{{ g.name.replace(' ', '-') }}">Купить</a>
+            <img src="{{ g.url_foto }}" alt="">
+        </div>
+        
+
+        <div class="card-game-mobile">
+            <a href="/game/{{ g.name.replace(' ', '-') }}"><img src="{{ g.url_foto }}" alt=""></a>
+            <h3>{{ g.name }}</h3>
+            <h3>{{ g.price }} ₽</h3>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="comments-reviews-container">
+    <div class="nav-com-rev">
+        <button id="comments" class="active">Комментарии</button>
+        <button id="reviews" class="anactive">Отзывы</button>
+    </div>
+
+    <div id="form-comment" class="comments-container">
+        <form action="" method="post">
+            <input type="text" style="display: none;" name="check-rew-or-com" value="comment">
+            <textarea id="textarea" name="comment-textarea" maxlength="2000" placeholder="Написать комментарий..." required></textarea>
+            <input type="submit" value="Отправить">
+        </form>
+    </div>
+
+    <div id="form-review" class="reviews-container">
+        <form action="" method="post">
+            <input type="text" style="display: none;" name="check-rew-or-com" value="review">
+            <input name="reviews-radio" type="radio" id="one" value="1" required>
+            <input name="reviews-radio" type="radio" id="two" value="2">
+            <input name="reviews-radio" type="radio" id="three" value="3">
+            <input name="reviews-radio" type="radio" id="four" value="4">
+            <input name="reviews-radio" type="radio" id="five" value="5">
+            <input name="reviews-radio" type="radio" id="six" value="6">
+            <input name="reviews-radio" type="radio" id="seven" value="7">
+            <input name="reviews-radio" type="radio" id="eight" value="8">
+            <input name="reviews-radio" type="radio" id="nine" value="9">
+            <input name="reviews-radio" type="radio" id="ten" value="10">
+
+            <div class="scores">
+                <i class="bi bi-star-fill"></i>
+                <label for="one">1</label>
+                <label for="two">2</label>
+                <label for="three">3</label>
+                <label for="four">4</label>
+                <label for="five">5</label>
+                <label for="six">6</label>
+                <label for="seven">7</label>
+                <label for="eight">8</label>
+                <label for="nine">9</label>
+                <label for="ten">10</label>
+            </div>
+            <textarea id="textarea-review" name="review-textarea" minlength="100" maxlength="2000" placeholder="Написать отзыв - От 100 до 2000 символов" required></textarea>
+            <input type="submit" value="Отправить">
+        </form>
+    </div>
+    
+    <div id="comments-user">
+        {% for comment in game.comments|reverse %}
+        <div class="comment">
+            <div class="foto-user-comm">
+                <a href="/profile/{{ comment.profile.id }}"><img src="../static/img/{{ comment.profile.avatarka }}" alt=""></a>
+            </div>
+            <div class="comm-content">
+                <p id="nickname-comment">{{ comment.profile.nickname }}</p>
+                <p>{{ comment.text }}</p>
+                <p>{{ comment.datetime_post.day }} {{ comment.datetime_post.strftime('%B') }} {{ comment.datetime_post.year }} в {{ comment.datetime_post.time().strftime('%H:%M') }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="reviews-user" style="display: none;">
+        {% for review in game.reviews|reverse %}
+        <div class="comment">
+            <div class="foto-user-comm">
+                <a href="{{ url_for('profile_page', id=review.profile.id) }}"><img src="../static/img/{{ review.profile.avatarka }}" alt=""></a>
+            </div>
+            <div class="comm-content">
+                <p id="nickname-comment">{{ review.profile.nickname }}</p>
+                <p style="color: white;"><i class="bi bi-star-fill" style="color: rgb(255, 179, 0);"></i> {{ review.estimation }}</p>
+                <p>{{ review.text }}</p>
+                <p>{{ review.datetime_post.day }} {{ review.datetime_post.strftime('%B') }} {{ review.datetime_post.year }} в {{ review.datetime_post.time().strftime('%H:%M') }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    document.getElementById('comments').onclick = function() {
+        this.className = "active";
+        document.getElementById("reviews").className = "anactive"
+        document.getElementById("form-review").style.display = "none"
+        document.getElementById("reviews-user").style.display = "none"
+        document.getElementById("comments-user").style.display = "block"
+        document.getElementById("form-comment").style.display = "block"
+    }
+</script>
+<script>
+    document.getElementById('reviews').onclick = function() {
+        this.className = "active";
+        document.getElementById("comments").className = "anactive"
+        document.getElementById("form-review").style.display = "block"
+        document.getElementById("reviews-user").style.display = "block"
+        document.getElementById("comments-user").style.display = "none"
+        document.getElementById("form-comment").style.display = "none"
+    }
+</script>
+
+<script>
+    function autoGrow(el) {
+        el.style.height = '5px';
+        el.style.height = el.scrollHeight + 'px';
+    }
+
+    document.getElementById('textarea').addEventListener('input', function() {
+        autoGrow(this);
+    });
+</script>
+
+<script>
+    function autoGrow(el) {
+        el.style.height = '5px';
+        el.style.height = el.scrollHeight + 'px';
+    }
+
+    document.getElementById('textarea-review').addEventListener('input', function() {
+        autoGrow(this);
+    });
+</script>
+{% endblock %}

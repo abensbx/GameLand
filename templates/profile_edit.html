@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}
+GAMELAND - Настройки профиля
+{% endblock %}
+
+{% block main %}
+
+<div class="nav-profile">
+    <a href="/profile/{{ user.id }}"><div class="profile-section"><i class="bi bi-person-circle"></i> Профиль</div></a>
+    <a href="{{ url_for('purchased_games_page', id=user.id) }}"><div class="profile-section"><i class="bi bi-controller"></i> Покупки</div></a>
+    <a href="{{ url_for('achievements_page', id=user.id) }}"><div class="profile-section"><i class="bi bi-trophy-fill"></i>Достижения</div></a>
+    <a href="{{ url_for('basket_page') }}"><div class="profile-section"><i class="bi bi-basket2-fill"></i> Корзина<p>{{ user.profile.games_in_basket.split()|length }}</p></div></a>
+    <a href="/profile/{{ user.id }}/edit"><div class="profile-section active-profile"><i class="bi bi-gear-fill"></i> Настройки</div></a>
+</div>
+
+<div class="profile-content">
+    <div class="content-account">
+        <img class="profile-avatar" src="{{ url_for('static', filename='img/' + user.profile.avatarka) }}" alt=""><br>
+        <a class="logout_profile" href="/logout"><i class="bi bi-door-open"></i> Выйти из профиля</a>
+        <a class="mobile_logout_profile" href="/logout"><i class="bi bi-door-open"></i></a>
+        <button type="button" class="edit_profile" onclick="overlayMenu.showModal()"><i class="bi bi-pencil"></i> Изменить оформление</button>
+        <button type="button" class="mobile_edit_profile" onclick="overlayMenu.showModal()"><i class="bi bi-pencil"></i></button>
+
+        <h3>Сменить никнейм</h3>
+        <form action="{{ url_for('profile_edit', id=user.id) }}" method="post">
+            <input type="text" name="check-profile-forms" value="change-nickname">
+
+            <label for=""><i class="bi bi-person-fill"></i></label>
+            <input class="input-edit-profile" name="edit-nickname-profile" type="text" placeholder="Nickname" maxlength="20" value="{{ user.profile.nickname }}" required><br>
+            <input class="input-edit-profile submit-edit-profile" type="submit" value="Изменить">
+        </form>
+        
+        <h3>Сменить пароль</h3>
+        <form action="{{ url_for('profile_edit', id=user.id) }}" method="post">
+            <input type="text" name="check-profile-forms" value="change-password">
+
+            <label for=""><i class="bi bi-lock-fill"></i></label>
+            <input class="input-edit-profile" name="old-password" type="password" placeholder="Введите старый пароль" pattern="^(?=.*[a-zA-Z])(?=\w*[0-9])\w{8,256}$"
+            title="Пароль должен содержать хотя бы одно число и одну строчную букву, а также от 8 до 256 символов" required><br>
+            <label for=""><i class="bi bi-lock-fill"></i></label>
+            <input class="input-edit-profile" name="new-password" type="password" placeholder="Введите новый пароль" pattern="^(?=.*[a-zA-Z])(?=\w*[0-9])\w{8,256}$"
+            title="Пароль должен содержать хотя бы одно число и одну строчную букву, а также от 8 до 256 символов" required><br>
+            <label for=""><i class="bi bi-lock-fill"></i></label>
+            <input class="input-edit-profile" name="repeat-new-password" type="password" placeholder="Повторите новый пароль" pattern="^(?=.*[a-zA-Z])(?=\w*[0-9])\w{8,256}$"
+            title="Пароль должен содержать хотя бы одно число и одну строчную букву, а также от 8 до 256 символов" required><br>
+            <input class="input-edit-profile submit-edit-profile" type="submit" value="Изменить">
+        </form>
+    </div>
+    <img class="bg-profile" src="{{ url_for('static', filename='img/' + user.profile.bg_profile) }}" alt="">
+</div>
+
+<dialog id="overlayMenu" class="edit_profile_modal">
+    <button onclick="closeDialog()" id="closeDialogHeader">&#x2716</button>
+    <div class="nav-modal-edit-profile">
+        <button id="avatarka" class="active-nav-modal-edit-profile">Аватарка</button>
+        <button id="bg_foto" class="anactive-nav-modal-edit-profile">Фон</button>
+    </div>
+
+    <div class="modal-edit-profile-content">
+        <form action="{{ url_for('profile_edit', id=user.id) }}" method="post">
+            <input type="text" name="check-profile-forms" value="profile-foto">
+
+            <div id="choice-ava" class="ava-choice-container">
+                <input name="avatarka-radio" type="radio" id="ava1" value="ava1.jpeg">
+                <input name="avatarka-radio" type="radio" id="ava2" value="ava2.jpg">
+                <input name="avatarka-radio" type="radio" id="ava3" value="ava3.jpeg">
+                <input name="avatarka-radio" type="radio" id="ava4" value="ava4.jpg">
+                <input name="avatarka-radio" type="radio" id="ava5" value="ava5.jpg">
+                <input name="avatarka-radio" type="radio" id="ava6" value="ava6.jpg">
+                <input name="avatarka-radio" type="radio" id="ava7" value="ava7.jpg">
+                <input name="avatarka-radio" type="radio" id="ava8" value="ava8.jpeg">
+                <input name="avatarka-radio" type="radio" id="ava9" value="ava9.jpg">
+
+                <label for="ava1"><img src="{{ url_for('static', filename='img/ava1.jpeg') }}" alt=""></label>
+                <label for="ava2"><img src="{{ url_for('static', filename='img/ava2.jpg') }}" alt=""></label>
+                <label for="ava3"><img src="{{ url_for('static', filename='img/ava3.jpeg') }}" alt=""></label>
+                <label for="ava4"><img src="{{ url_for('static', filename='img/ava4.jpg') }}" alt=""></label>
+                <label for="ava5"><img src="{{ url_for('static', filename='img/ava5.jpg') }}" alt=""></label>
+                <label for="ava6"><img src="{{ url_for('static', filename='img/ava6.jpg') }}" alt=""></label>
+                <label for="ava7"><img src="{{ url_for('static', filename='img/ava7.jpg') }}" alt=""></label>
+                <label for="ava8"><img src="{{ url_for('static', filename='img/ava8.jpeg') }}" alt=""></label>
+                <label for="ava9"><img src="{{ url_for('static', filename='img/ava9.jpg') }}" alt=""></label>
+                {% if user.email == 'admin@gameland.ru'  %}
+                <input name="avatarka-radio" type="radio" id="ava10" value="adminava1.gif">
+                <input name="avatarka-radio" type="radio" id="ava11" value="adminava2.gif">
+                <label for="ava10"><img src="{{ url_for('static', filename='img/adminava1.gif') }}" alt=""></label>
+                <label for="ava11"><img src="{{ url_for('static', filename='img/adminava2.gif') }}" alt=""></label>
+                {% endif %}
+            </div>
+
+            <div id="choice-bg" class="bg-choice-container">
+                <input name="bg-radio" type="radio" id="bg1" value="bg1.jpg">
+                <input name="bg-radio" type="radio" id="bg2" value="bg2.jpg">
+                <input name="bg-radio" type="radio" id="bg3" value="bg3.jpg">
+                <input name="bg-radio" type="radio" id="bg4" value="bg4.jpg">
+                <input name="bg-radio" type="radio" id="bg5" value="bg5.jpg">
+                <input name="bg-radio" type="radio" id="bg6" value="bg6.jpg">
+                <input name="bg-radio" type="radio" id="bg7" value="bg7.jpg">
+                <input name="bg-radio" type="radio" id="bg8" value="bg8.jpg">
+
+                <label for="bg1"><img src="{{ url_for('static', filename='img/bg1.jpg') }}" alt=""></label>
+                <label for="bg2"><img src="{{ url_for('static', filename='img/bg2.jpg') }}" alt=""></label>
+                <label for="bg3"><img src="{{ url_for('static', filename='img/bg3.jpg') }}" alt=""></label>
+                <label for="bg4"><img src="{{ url_for('static', filename='img/bg4.jpg') }}" alt=""></label>
+                <label for="bg5"><img src="{{ url_for('static', filename='img/bg5.jpg') }}" alt=""></label>
+                <label for="bg6"><img src="{{ url_for('static', filename='img/bg6.jpg') }}" alt=""></label>
+                <label for="bg7"><img src="{{ url_for('static', filename='img/bg7.jpg') }}" alt=""></label>
+                <label for="bg8"><img src="{{ url_for('static', filename='img/bg8.jpg') }}" alt=""></label>
+                {% if user.email == 'admin@gameland.ru'  %}
+                <input name="bg-radio" type="radio" id="bg9" value="adminbg1.gif">
+                <input name="bg-radio" type="radio" id="bg10" value="adminbg2.gif">
+                <input name="bg-radio" type="radio" id="bg11" value="adminbg3.gif">
+                <label for="bg9"><img src="{{ url_for('static', filename='img/adminbg1.gif') }}" alt=""></label>
+                <label for="bg10"><img src="{{ url_for('static', filename='img/adminbg2.gif') }}" alt=""></label>
+                <label for="bg11"><img src="{{ url_for('static', filename='img/adminbg3.gif') }}" alt=""></label>
+                {% endif %}
+            </div>
+            
+            <input type="submit" id="submit-change-foto-profile" value="Сохранить">
+        </form>
+    </div>
+    
+</dialog>
+
+<script>
+    let dialog = document.getElementById("overlayMenu")
+
+    function closeDialog(){
+        dialog.close(); 
+    };
+</script>
+
+<script>
+    document.getElementById('avatarka').onclick = function() {
+        this.className = "active-nav-modal-edit-profile";
+        document.getElementById("bg_foto").className = "anactive-nav-modal-edit-profile"
+        document.getElementById("choice-ava").style.display = 'block'
+        document.getElementById("choice-bg").style.display = 'none'
+    }
+</script>
+
+<script>
+    document.getElementById('bg_foto').onclick = function() {
+        this.className = "active-nav-modal-edit-profile";
+        document.getElementById("avatarka").className = "anactive-nav-modal-edit-profile"
+        document.getElementById("choice-ava").style.display = 'none'
+        document.getElementById("choice-bg").style.display = 'block'
+    }
+</script>
+{% endblock %}

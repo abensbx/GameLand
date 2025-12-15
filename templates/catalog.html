@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}
+GAMELAND - Каталог
+{% endblock %}
+
+{% block main %}
+<div class="catalog_header">
+    <h1>Каталог</h1><p>{{ games|length }} игр</p>
+</div>
+
+<div class="popular-con">
+    <div class="catalog-settings">      
+        <form action="{{ url_for('catalog_page', game_name=game_name) }}" method="post">
+            <input id="min" name="min" type="number" placeholder="от" value="{{ min }}">
+            <input id="max" name="max" type="number" placeholder="до" value="{{ max }}">
+            <input  id="developer" name="developer" type="text" placeholder="Введите издателя" value="{{ developer }}">
+            <label for="select">Сортировать по</label>
+            <select name="select-catalog">
+                <option value="alphabetical_order">названию, A-Z</option>
+                <option value="reverse_alphabetical_order">названию, Z-A</option>
+                <option value="release_date_new">дате выхода, новые</option>
+                <option value="release_date_old">дате выхода, старые</option>
+                <option value="inexpensive">цене, убыванию</option>
+                <option value="expensive">цене, возрастанию</option>
+            </select>
+            <input type="submit" value="Применить">
+        </form>
+        <button id='clearButton'><i class="bi bi-x-circle-fill"></i> Сбросить все</button>
+    </div>
+    {% if games %}
+    <div class="pop-games">
+        {% for game in games %}
+        <div class="card-game">
+            <h3 class="namegame_card">{{ game.name }}</h3>
+            <h3 class="price">{{ game.price }} ₽</h3> <h3 class="discount">{{ game.discount }}%</h3>
+            <a class="buy_game" href="/game/{{ game.name.replace(' ', '-') }}">Купить</a>
+            <img src="{{ game.url_foto }}" alt="">
+        </div>
+        
+
+        <div class="card-game-mobile">
+            <a href="/game/{{ game.name.replace(' ', '-') }}"><img src="{{ game.url_foto }}" alt=""></a>
+            <h3>{{ game.name }}</h3>
+            <h3>{{ game.price }} ₽</h3>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="div_empty_basket">
+        <h1>Ничего не найдено</h1>
+        <p>По вашим параметрам ничего не найдено.</p>
+        <a class="catalog-empty" href="{{ url_for('catalog_page', game_name='all') }}">Назад</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    const clearButton = document.getElementById('clearButton');
+    const fields = [document.getElementById('min'), document.getElementById('max'), document.getElementById('developer')];
+
+    clearButton.addEventListener('click', () => {
+        fields.forEach(field => {
+            field.value = '';
+        });
+    });
+</script>
+{% endblock %}

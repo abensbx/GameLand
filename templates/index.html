@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}
+GAMELAND - Магазин видеоигр для ПК | Купить ключи Steam
+{% endblock %}
+
+{% block main %}
+<div class="banner-con">
+    <a href="/game/Far-Cry-5"><img src="../static/img/banner.jpg" alt=""></a>
+</div>
+
+<div class="popular-con">
+    <div class="head-pop">
+        <h2>Каталог</h2>
+        <a href="{{ url_for('catalog_page', game_name='all') }}">Смотреть все</a>
+    </div>
+    <div class="pop-games">
+        {% for game_index in range(0, 10) %}
+        <div class="card-game">
+            <h3 class="namegame_card">{{ games[game_index].name }}</h3>
+            <h3 class="price">{{ games[game_index].price }} ₽</h3> <h3 class="discount">{{ games[game_index].discount }}%</h3>
+            <a class="buy_game" href="/game/{{ games[game_index].name.replace(' ', '-') }}">Купить</a>
+            <img src="{{ games[game_index].url_foto }}" alt="">
+        </div>
+        
+
+        <div class="card-game-mobile">
+            <a href="/game/{{ games[game_index].name.replace(' ', '-') }}"><img src="{{ games[game_index].url_foto }}" alt=""></a>
+            <h3>{{ games[game_index].name }}</h3>
+            <h3>{{ games[game_index].price }} ₽</h3>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="carousel-container">
+    <div class="slide-button-container">
+        <button id="slideLeft" onclick="carouselLeft()" style="opacity: 0; cursor: default;"><i class="bi bi-arrow-left"></i></button>
+
+        <div class="carousel-thumbs">
+            <div class="carousel-thumbs-focus"></div>
+            <div class=""></div>
+            <div class=""></div>
+        </div>
+
+        <button id="slideRight" onclick="carouselRigth()"><i class="bi bi-arrow-right"></i></button>
+    </div>
+
+    {% for games_list in games_for_carousel %}
+    <div class="carousel-element">
+        <div class="el-carousel-content">
+            <div class="container-game-carousel main-game-carousel">
+                <a href="{{ url_for('game_page', game=games_list[0].name.replace(' ', '-')) }}"><img src="{{ games_list[0].url_foto }}" alt=""></a>
+            </div>
+
+            <div class="container-game-carousel">
+                {% for i in range(1, 5) %}
+                <div class="card-game-carousel">
+                    <a href="{{ url_for('game_page', game=games_list[i].name.replace(' ', '-')) }}"><img src="{{ games_list[i].url_foto }}" alt=""></a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+
+<script>
+    const listElCarousel = document.querySelectorAll('.carousel-element')
+    const buttonLeft = document.getElementById('slideLeft')
+    const buttonRight = document.getElementById('slideRight')
+    const thumbs = Array.from(document.querySelectorAll('.carousel-thumbs div'));
+
+    function carouselLeft(){
+        listElCarousel.forEach(elem => {
+            if (elem.style.transform == 'translateX(-100%)'){
+                elem.style.transform = '';
+                buttonLeft.style.opacity = 0;
+                buttonLeft.style.cursor = 'default';
+                thumbs[0].className = 'carousel-thumbs-focus';
+                thumbs[1].className = '';
+            } else if (elem.style.transform == 'translateX(-200%)'){
+                elem.style.transform = 'translateX(-100%)';
+                buttonRight.style.opacity = 1;
+                buttonRight.style.cursor = 'pointer';
+                thumbs[1].className = 'carousel-thumbs-focus';
+                thumbs[2].className = '';
+            };    
+        });
+    };
+
+    function carouselRigth(){
+        listElCarousel.forEach(el => {
+            if (el.style.transform == ''){
+                el.style.transform = 'translateX(-100%)';
+                buttonLeft.style.opacity = 1;
+                buttonLeft.style.cursor = 'pointer';
+                thumbs[0].className = '';
+                thumbs[1].className = 'carousel-thumbs-focus';
+            } else if (el.style.transform == 'translateX(-100%)'){
+                el.style.transform = 'translateX(-200%)';
+                buttonRight.style.opacity = 0;
+                buttonRight.style.cursor = 'default';
+                thumbs[1].className = '';
+                thumbs[2].className = 'carousel-thumbs-focus';
+            }            
+        });
+    };
+</script>
+{% endblock %}

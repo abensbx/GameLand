@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}
+GAMELAND - Регистрация | Авторизация
+{% endblock %}
+
+{% block main %}
+
+<div class="nav-for-register">
+    <button class="active" id="register">Регистрация</button>
+    <button class="anactive" id="authentication" href="">Авторизация</button>
+</div>
+
+<div class="form-register" id="reg-form">
+    <form action="{{ url_for('register_page') }}" method="post">
+
+        <input type="text" name="check-form" value="register">
+
+        <input class="register-input" type="email" name="email" id="email" placeholder="Email" required>
+        <button class="clear-email" onclick="document.getElementById('email').value='';"><i class="bi bi-x"></i></button><br>
+
+        <input class="register-input" type="password" name="password1" id="password1" pattern="^(?=.*[a-zA-Z])(?=\w*[0-9])\w{8,256}$"
+        title="Пароль должен содержать хотя бы одно число и одну строчную букву, а также от 8 до 256 символов" placeholder="Пароль" required><br>
+
+        <input class="register-input" type="password" name="password2" id="password2" pattern="^(?=.*[a-zA-Z])(?=\w*[0-9])\w{8,256}$"
+        title="Пароль должен содержать хотя бы одно число и одну строчную букву, а также от 8 до 256 символов" placeholder="Повторите пароль" required><br>
+
+        <input type="checkbox" class="checkbox-reg-form" id="showPassword">
+        <label class="checkbox-register" for="showPassword"><i class="bi bi-check"></i></label>
+        <label for="checkbox">Показать пароль</label><br>
+
+        <input class="register-submit" type="submit" value="Зарегистрироваться">
+    </form>
+</div>
+
+<div class="form-register" id="auth-form">
+    <form action="{{ url_for('register_page') }}" method="post">
+
+        <input type="text" name="check-form" value="authentication">
+
+        <input class="register-input" type="email" name="email-auth" id="email-auth" placeholder="Email" required>
+        <button class="clear-email" onclick="document.getElementById('email-auth').value='';"><i class="bi bi-x"></i></button><br>
+
+        <input class="register-input" type="password" name="password" id="password" placeholder="Пароль" required><br>
+
+        <input type="checkbox" class="checkbox-reg-form" id="showPasswordAuth">
+        <label class="checkbox-register" for="showPasswordAuth"><i class="bi bi-check"></i></label>
+        <label for="checkbox">Показать пароль</label><br>
+
+        <input type="checkbox" class="checkbox-reg-form" id="remember" name="remember_me">
+        <label class="checkbox-register" for="remember"><i class="bi bi-check"></i></label>
+        <label for="checkbox">Запомнить меня</label><br>
+
+        <input class="register-submit" type="submit" value="Авторизоваться">
+    </form>
+</div>
+
+<script>
+    const showPassword = document.getElementById('showPassword');
+    const password1 = document.getElementById('password1');
+    const password2 = document.getElementById('password2');
+
+    showPassword.addEventListener('change', function() {
+        password1.type = this.checked ? 'text' : 'password';
+        password2.type = this.checked ? 'text' : 'password';
+    });
+</script>
+
+<script>
+    const showPasswordAuth = document.getElementById('showPasswordAuth');
+    const password = document.getElementById('password');
+
+    showPasswordAuth.addEventListener('change', function() {
+        password.type = this.checked ? 'text' : 'password';
+    });
+</script>
+
+<script>
+    document.getElementById('authentication').onclick = function() {
+        this.className = "active";
+        document.getElementById("register").className = "anactive"
+        document.getElementById("reg-form").style.display = 'none'
+        document.getElementById("auth-form").style.display = 'block'
+    }
+</script>
+
+<script>
+    document.getElementById('register').onclick = function() {
+        this.className = "active";
+        document.getElementById("authentication").className = "anactive"
+        document.getElementById("auth-form").style.display = 'none'
+        document.getElementById("reg-form").style.display = 'block'
+    }
+</script>
+{% endblock %}

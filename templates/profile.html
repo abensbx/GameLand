@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}
+GAMELAND - {{ user.profile.nickname }}
+{% endblock %}
+
+{% block main %}
+
+<div class="nav-profile">
+    <a href="/profile/{{ user.id }}"><div class="profile-section active-profile"><i class="bi bi-person-circle"></i> Профиль</div></a>
+    <a href="{{ url_for('purchased_games_page', id=user.id) }}"><div class="profile-section"><i class="bi bi-controller"></i> Покупки</div></a>
+    <a href="{{ url_for('achievements_page', id=user.id) }}"><div class="profile-section"><i class="bi bi-trophy-fill"></i>Достижения</div></a>
+    {% if current_user.is_authenticated and current_user.id == user.id %}
+    <a href="{{ url_for('basket_page') }}"><div class="profile-section"><i class="bi bi-basket2-fill"></i> Корзина<p>{{ user.profile.games_in_basket.split()|length }}</p></div></a>
+    <a href="/profile/{{ user.id }}/edit"><div class="profile-section"><i class="bi bi-gear-fill"></i> Настройки</div></a>
+    {% endif %}
+</div>
+
+<div class="profile-content">
+    <div class="content-account">
+        <img class="profile-avatar" src="../static/img/{{ user.profile.avatarka }}" alt="">
+        {% if current_user.is_authenticated and current_user.id == user.id %}
+        <a class="logout_profile" href="/logout"><i class="bi bi-door-open"></i> Выйти из профиля</a>
+        <a class="mobile_logout_profile" href="/logout"><i class="bi bi-door-open"></i></a>
+        {% endif %}
+
+        <h1>{{ user.profile.nickname }}</h1>
+        <div class="profile-info">
+            <h2><i class="bi bi-chat-dots-fill"></i> {{ user.profile.count_comment }} комментариев</h2>
+            <h2><i class="bi bi-calendar-month" style="color: rgb(127, 202, 255);"></i> {{ delta_day }} день вместе</h2>
+            <h2><i class="bi bi-award-fill" style="color: rgb(255, 204, 0);"></i> {{ user.profile.count_achievement }} достижений</h2>
+            <h2><i class="bi bi-coin" style="color: rgb(190, 255, 92);"></i> {{ user.profile.count_game_buy }} игр куплено</h2>
+            <h2><i class="bi bi-chat-square-text-fill" ></i> {{ user.profile.count_feedback }} отзыва</h2>
+        </div>
+    </div>
+    <img class="bg-profile" src="../static/img/{{ user.profile.bg_profile }}" alt="">
+</div>
+{% endblock %}

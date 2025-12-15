@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}
+GAMELAND - Покупки
+{% endblock %}
+
+{% block main %}
+
+<div class="nav-profile">
+    <a href="/profile/{{ profile.id }}"><div class="profile-section"><i class="bi bi-person-circle"></i> Профиль</div></a>
+    <a href="{{ url_for('purchased_games_page', id=profile.id) }}"><div class="profile-section active-profile"><i class="bi bi-controller"></i> Покупки</div></a>
+    <a href="{{ url_for('achievements_page', id=profile.id) }}"><div class="profile-section"><i class="bi bi-trophy-fill"></i>Достижения</div></a>
+    {% if current_user.is_authenticated and current_user.id == profile.id %}
+    <a href="{{ url_for('basket_page') }}"><div class="profile-section"><i class="bi bi-basket2-fill"></i> Корзина<p>{{ profile.games_in_basket.split()|length }}</p></div></a>
+    <a href="/profile/{{ profile.id }}/edit"><div class="profile-section"><i class="bi bi-gear-fill"></i> Настройки</div></a>
+    {% endif %}
+</div>
+
+{% if profile.keygames %}
+
+<div class="basket-main-container">
+    <div class="basket-header">
+        <h1>Покупки</h1><p style="color: #0e55da;">{{ profile.keygames|length }} игр</p>
+    </div>
+
+    <div class="purchased-games-container">
+        {% for key in profile.keygames %}
+        <div class="purchased-game">
+            <div class="foto-purchased-game">
+                <a href="{{ url_for('game_page', game=key.game.name.replace(' ', '-')) }}"><img src="{{ key.game.url_foto }}" alt=""></a>
+            </div>
+            <div class="info-game-purchased">
+                <h1>{{ key.game.name }}</h1>
+                <h2>{{ key.game.price }} ₽</h2>
+                {% if current_user.is_authenticated and current_user.id == profile.id %}
+                <div class="key-container">
+                    <input type="password" class="key-input" id="key{{ key.id }}" value="{{ key.key_game }}" onclick="copyPassword('key{{ key.id }}')" readonly>
+                    <input type="checkbox" onchange="showKey('key{{ key.id }}', this.checked, 'eye-show{{ key.id }}', 'eye-dontshow{{ key.id }}')" name="showKey" id="showKey{{ key.id }}">
+                    <label for="showKey{{ key.id }}"><i class="bi bi-eye-fill" id="eye-show{{ key.id }}"></i><i class="bi bi-eye-slash-fill" id="eye-dontshow{{ key.id }}"></i></label>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% elif current_user.id == profile.id %}
+
+<div class="div_empty_basket">
+    <h1>Ваш список покупок пустой</h1>
+    <p>Вы не приобрели ни одной игры. Покупайте игры! <i class="bi bi-key-fill"></i></p>
+    <a href="{{ url_for('catalog_page', game_name='all') }}">Начать покупки</a>
+</div>
+
+{% else %}
+
+<div class="div_empty_basket">
+    <h1>"{{ profile.nickname }}" не купил ни одной игры!</h1>
+    <p>Не повторяйте его ошибок! <i class="bi bi-key-fill"></i></p>
+    <a href="{{ url_for('catalog_page', game_name='all') }}">Каталог</a>
+</div>
+
+{% endif %}
+
+
+<script>
+    function showKey(keyId, isChecked, show, dontShow) {
+        const input = document.getElementById(keyId)
+        const eyeShow = document.getElementById(show)
+        const eyeDontShow = document.getElementById(dontShow)
+
+        input.type = isChecked ? 'text': 'password';
+        eyeShow.style.opacity = isChecked ? 0: 1;
+        eyeDontShow.style.opacity = isChecked ? 1: 0;
+    }
+</script>
+
+<script>
+    function copyPassword(keyId) {
+        const input = document.getElementById(keyId);
+        const tempInput = document.createElement("input");
+        tempInput.value = input.value;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        alert("Ключ скопирован");
+    }
+</script>
+{% endblock %}
